@@ -1,5 +1,5 @@
-import { PluginSettingTab, type Notice, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems, redrawKeepFocus } from './license/github-obsidian';
+import { PluginSettingTab, type Notice, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, redrawKeepFocus, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_RULES, PRO_SCOPE, PRO_UI, proNotice } from './pro';
 import { parseRules } from './policy';
 import type ParagraphSpellFocusPlugin from './main';
@@ -26,7 +26,7 @@ export class ParagraphSpellFocusSettingTab extends PluginSettingTab {
      await p.saveSettings();
     }));
    } },
-   ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
+   { name: 'Pro catalog value', visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'paragraph-spell-focus', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
   ];
  }
  /** The last Pro notice of this tab. A second notice does not show while it is open. */
