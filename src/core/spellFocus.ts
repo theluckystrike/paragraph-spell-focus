@@ -1,5 +1,6 @@
 /** Character range eligible for native spellcheck. Blank lines separate paragraphs. */
 export function spellFocusRange(text: string, position: number, scope: 'paragraph' | 'section' = 'paragraph'): { from: number; to: number } {
+ if (typeof text !== 'string' || text.length === 0) return { from: 0, to: 0 };
  const pos = Math.max(0, Math.min(text.length, Math.trunc(Number.isFinite(position) ? position : 0)));
  let from = pos > 0 ? text.lastIndexOf('\n', pos - 1) + 1 : 0;
  let to = text.indexOf('\n', pos);
@@ -24,12 +25,15 @@ export function spellFocusRange(text: string, position: number, scope: 'paragrap
  let level = 0;
  let fence = '';
  let fenceLength = 0;
- let frontmatter = text.startsWith('---\n') || text.startsWith('---\r\n');
+ const bomOffset = text.startsWith('\uFEFF') ? 1 : 0;
+ let frontmatter = (text.startsWith('---\n', bomOffset) || text.startsWith('---\r\n', bomOffset))
+  && /\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.test(text.slice(bomOffset + 3));
  const linePattern = /[^\n]*(?:\n|$)/g;
  let match: RegExpExecArray | null;
  while ((match = linePattern.exec(text)) && match[0].length) {
-  const line = match[0].replace(/\r?\n$/, '');
+  const rawLine = match[0].replace(/\r?\n$/, '');
   const start = match.index;
+  const line = start === 0 && bomOffset ? rawLine.slice(1) : rawLine;
   if (frontmatter) {
    if (start > 0 && /^(---|\.\.\.)\s*$/.test(line)) frontmatter = false;
    continue;

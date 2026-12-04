@@ -39,7 +39,13 @@ export default class ParagraphSpellFocusPlugin extends Plugin {
    this.registerInterval(window.setInterval(() => { void this.pro?.refresh(); }, 6 * 60 * 60 * 1000));
   });
  }
- onunload(): void { this.stopped = true; this.ready = false; }
+ onunload(): void {
+  this.stopped = true;
+  this.ready = false;
+  this.extensions.length = 0;
+  this.tab = null;
+  this.pro = null;
+ }
  async loadSettings(): Promise<void> { this.settings = normalizeSettings(await this.loadData()); }
  async saveSettings(): Promise<void> {
   this.settings = normalizeSettings(this.settings);
@@ -47,6 +53,7 @@ export default class ParagraphSpellFocusPlugin extends Plugin {
   if (!this.stopped) this.refreshExtension();
  }
  refreshExtension(): void {
+  if (this.stopped) return;
   this.extensions.splice(0, this.extensions.length, focusExtension(path => focusPolicy(this.settings, path, this.pro?.isPro() ?? false), this.settings.highlight));
   this.app.workspace.updateOptions();
  }

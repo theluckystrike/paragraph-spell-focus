@@ -5,11 +5,11 @@ export const DEFAULT_SETTINGS: FocusSettings = { enabled: true, highlight: true,
 const scopes = new Set(['paragraph', 'section', 'off']);
 
 export function normalizeSettings(raw: unknown): FocusSettings {
- const s = raw && typeof raw === 'object' ? raw as Partial<FocusSettings> : {};
+ const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Partial<FocusSettings> : {};
  const rules: FocusRule[] = [];
  if (Array.isArray(s.rules)) for (const row of s.rules.slice(0, 100)) {
   if (!row || typeof row.folder !== 'string' || !scopes.has(row.scope)) continue;
-  const folder = row.folder.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const folder = row.folder.replace(/^\uFEFF/, '').trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '');
   if (!folder || folder.split('/').some(p => p === '.' || p === '..') || rules.some(r => r.folder === folder)) continue;
   rules.push({ folder, scope: row.scope });
  }
@@ -18,16 +18,18 @@ export function normalizeSettings(raw: unknown): FocusSettings {
 
 /** Pro settings remain saved after sign out, but cannot change the free paragraph scope. */
 export function focusPolicy(settings: FocusSettings, path: string, pro: boolean): FocusScope {
- if (!settings.enabled) return 'off';
+ if (!settings || !settings.enabled) return 'off';
  if (!pro) return 'paragraph';
+ const normalizedPath = typeof path === 'string' ? path.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/+/, '') : '';
  let scope: FocusScope = settings.scope;
  let longest = -1;
- for (const r of settings.rules) if (path.startsWith(r.folder + '/') && r.folder.length > longest) { scope = r.scope; longest = r.folder.length; }
+ for (const r of settings.rules) if (normalizedPath.startsWith(r.folder + '/') && r.folder.length > longest) { scope = r.scope; longest = r.folder.length; }
  return scope;
 }
 
 export function parseRules(text: string): FocusRule[] {
- return normalizeSettings({ rules: text.split('\n').map(line => {
+ if (typeof text !== 'string') return [];
+ return normalizeSettings({ rules: text.replace(/^\uFEFF/, '').split(/\r?\n/).map(line => {
   const split = line.lastIndexOf('=');
   return split < 0 ? null : { folder: line.slice(0, split), scope: line.slice(split + 1).trim() };
  }) }).rules;

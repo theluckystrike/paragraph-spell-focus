@@ -12,4 +12,12 @@ describe('spelling focus boundaries', () => {
   const range = spellFocusRange(text, 2, 'section');
   expect(range).toEqual({ from: 0, to: 8 });
  });
+ it('handles null, NaN, BOM, CRLF frontmatter, and unclosed horizontal rules defensively', () => {
+  expect(spellFocusRange(null as unknown as string, 0, 'paragraph')).toEqual({ from: 0, to: 0 });
+  expect(spellFocusRange('alpha\n\nbeta', Number.NaN, 'paragraph')).toEqual({ from: 0, to: 5 });
+  expect(spellFocusRange('alpha\n\nbeta', Number.POSITIVE_INFINITY, 'paragraph')).toEqual({ from: 0, to: 5 });
+  expect(spellFocusRange('\uFEFF# One\r\nbody\r\n# Two\r\nmore', 8, 'section')).toEqual({ from: 0, to: 13 });
+  expect(spellFocusRange('\uFEFF---\r\n# fake\r\n---\r\nbody\r\n# Real\r\nmore', 20, 'section')).toEqual({ from: 0, to: 24 });
+  expect(spellFocusRange('---\n# Real\nbody\n# Next\nmore', 12, 'section')).toEqual({ from: 4, to: 15 });
+ });
 });
