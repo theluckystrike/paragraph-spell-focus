@@ -26,7 +26,24 @@ export class ParagraphSpellFocusSettingTab extends PluginSettingTab {
      await p.saveSettings();
     }));
    } },
-   { name: 'Pro catalog value', visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'paragraph-spell-focus', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
+   {
+    name: 'Pro catalog value',
+    visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch',
+    render: (setting: Setting) => {
+     setting.settingEl.empty();
+     renderProValueCard(setting.settingEl, {
+      pluginId: 'paragraph-spell-focus',
+      surface: 'settings',
+      detail: PRO_UI.proSummary,
+      proFeatures: [
+       'Expand spellcheck focus to the full heading section around the caret',
+       'Set per-folder rules for paragraph, section, or normal native spelling',
+       'Apply the most specific child folder rule automatically across the vault',
+      ],
+     });
+    },
+   },
+   ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
   ];
  }
  /** The last Pro notice of this tab. A second notice does not show while it is open. */
