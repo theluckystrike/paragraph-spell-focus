@@ -83,3 +83,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Report a problem in the product repository when that repository is available. Include the Obsidian version, the plugin version, the theme, and the scope you selected. State whether the native spelling option is enabled. Describe whether a mark follows the caret after you type in the affected line. Use a small invented example instead of private writing. A screenshot of the range can help distinguish a scope problem from a native spelling refresh delay.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Paragraph Spell Focus.
+2. Open the Paragraph Spell Focus settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
